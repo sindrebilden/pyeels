@@ -42,7 +42,15 @@ calculate_momentum_squared (PyObject *dummy, PyObject *args)
 
     double dQ[3] = {1.0/(dims[1]-1), 1.0/(dims[2]-1), 1.0/(dims[3]-1)};
 
-    double ****EELS = (double****)malloc( dims[0]*dims[1]*dims[2]*dims[3] * sizeof(double***));
+    size_t eelsSize = sizeof(double***);
+    for (int d = 0; d < 4; d++){
+        if (dims[d] <= 0 || (size_t)dims[d] > PY_SSIZE_T_MAX / eelsSize){
+            return PyErr_NoMemory();
+        }
+        eelsSize *= dims[d];
+    }
+
+    double ****EELS = (double****)malloc( eelsSize );
     for (int e = 0; e < dims[0]; e++){  
         EELS[e] = (double ***)malloc( dims[1]*dims[2]*dims[3] * sizeof(double**));
         for (int i = 0; i < dims[1]; i++){  
